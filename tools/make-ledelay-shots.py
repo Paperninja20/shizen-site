@@ -13,8 +13,10 @@ The LeDELAY repo defaults to ~/Developer/LeDELAY. Needs Xcode's swiftc (to
 build the harness once, into a temp dir) and Pillow.
 
 What it makes, under assets/ledelay/:
-    hero.jpg         the whole screen, preset Alley-Oop, the 2020s jersey (1600 wide)
+    hero.jpg         the whole screen, preset First Page, the 2020s jersey (1600 wide)
     tile.jpg         a 16:10 crop of the same, for the channel menu (1100 wide)
+    handles-demo.jpg the same preset with the LeHANDLES editor open (1600 wide),
+                     the poster of the editor clip on the page
     og-card-v1.png   the 1200x630 share card, from tools/og-card-ledelay.html
 
 HOW THE SNAPSHOT IS TAKEN
@@ -39,7 +41,7 @@ SITE = os.path.dirname(HERE)
 OUT = os.path.join(SITE, "assets", "ledelay")
 LEDELAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Developer/LeDELAY"))
 UI = os.path.join(LEDELAY, "ui", "index.html")
-PRESET = os.path.join(LEDELAY, "presets", "02-alley-oop.json")
+PRESET = os.path.join(LEDELAY, "presets", "02-first-page.json")
 W, H = 1072, 652                       # the plugin's base size (PluginEditor.cpp)
 
 work = tempfile.mkdtemp(prefix="ledelay-shots.")
@@ -49,7 +51,7 @@ subprocess.run(["xcrun", "swiftc", "-O", "-o", harness, os.path.join(HERE, "uipr
 def snap(html, js, out, w, h, wait=1.5):
     probe = os.path.join(work, "probe.js")
     open(probe, "w").write(js)
-    subprocess.run([harness, html, probe, out, str(w), str(h), "1", str(wait)], check=True,
+    subprocess.run([harness, html, probe, out, str(w), str(h), "2", str(wait)], check=True,
                    stdout=subprocess.DEVNULL)
     return Image.open(out).convert("RGB")
 
@@ -82,6 +84,11 @@ hero = shot.crop(frame(shot))
 fit(hero, 1600).save(os.path.join(OUT, "hero.jpg"), quality=86, optimize=True, progressive=True)
 w, h = hero.size; th = round(w * 10 / 16); y0 = (h - th) // 2
 fit(hero.crop((0, y0, w, y0 + th)), 1100).save(os.path.join(OUT, "tile.jpg"), quality=84, optimize=True)
+
+# the editor, open on Le LEVEL over the same pattern
+editor = snap(UI, court_js("2020s") + " openEditor(); document.getAnimations().forEach(a=>{ try{a.finish()}catch(e){} }); loop(t+16); 'ok';",
+              os.path.join(work, "editor.png"), W, H)
+fit(editor.crop(frame(editor)), 1600).save(os.path.join(OUT, "handles-demo.jpg"), quality=86, optimize=True, progressive=True)
 
 # the share card, from the hero just written
 card = snap(os.path.join(HERE, "og-card-ledelay.html"), "document.fonts.status", os.path.join(work, "og.png"), 1200, 630, wait=2)
