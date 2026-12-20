@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you — Shizen</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap" rel="stylesheet">
+<style>
+/* The Shizen page's palette and button, cut down to what one card needs. */
+:root {
+  --paper-page: #fffff6; --paper-scene: #f7f2e9; --paper-fiber: #d9c6a3;
+  --ink: #332c23; --ink-soft: #4f4536; --seal-red: #b1543c;
+  --font: 'Zen Kurenaido', 'Avenir Next', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+  font-family: var(--font); font-size: 18px; line-height: 1.65; color: var(--ink);
+  background: var(--paper-page) url('/assets/img/washi-tile.png'); background-blend-mode: multiply;
+}
+.card {
+  width: min(560px, 100%); padding: clamp(28px, 6vw, 48px); text-align: center;
+  background: var(--paper-scene); border: 1px solid var(--paper-fiber); border-radius: 4px;
+}
+.fish { width: 120px; height: auto; margin-bottom: 8px; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.2; margin: 0 0 0.4em; font-weight: 600; }
+p { margin: 0 0 1em; }
+.soft { color: var(--ink-soft); font-size: 0.95rem; }
+.downloads { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 22px 0 18px; }
+.btn {
+  display: inline-block; padding: 16px 28px; border-radius: 3px; text-decoration: none; line-height: 1;
+  font-family: var(--font); font-size: 1.15rem; border: 1.5px solid var(--paper-fiber); color: var(--ink);
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+.btn.main { background: var(--seal-red); border-color: transparent; color: #fdf8ef; box-shadow: 0 3px 0 rgba(120,52,36,0.55); }
+.btn.main:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(120,52,36,0.55); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+a { color: var(--seal-red); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .btn.main:hover { transform: none; } }
+</style>
+
+<!-- Meta pixel, same id as the Shizen page. This is the one page that CAN see a purchase:
+     Stripe sends the buyer back here with ?session_id=, and Purchase is fired below once the
+     delivery service confirms that order was paid. -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1120773300951142');
+fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<main class="card">
+  <img class="fish" src="/assets/img/fish-normal-koi-1.png" alt="">
+  <h1>Thank you.</h1>
+
+  <div id="loading"><p>Fetching your download…</p></div>
+
+  <div id="ready" hidden>
+    <p>Shizen is yours. Download it here:</p>
+    <div class="downloads" id="downloads"></div>
+    <p class="soft" id="emailed"></p>
+    <p class="soft">The installer adds the VST3, the Audio Unit and the standalone app.</p>
+  </div>
+
+  <div id="fallback" hidden>
+    <p>Your download link is on its way to the email address you paid with. It usually arrives within a minute; check spam if it doesn't.</p>
+    <p class="soft">Nothing after ten minutes? Write to <a href="mailto:prodjayu@gmail.com?subject=Shizen%20download">prodjayu@gmail.com</a> and it will be sorted out.</p>
+  </div>
+
+  <p class="soft"><a href="/shizen/">Back to Shizen</a></p>
+</main>
+
+<script>
+(function () {
+  /* The delivery Worker (~/Developer/jayu-delivery). It looks the order up in Stripe and
+     answers with the same signed download links the email carries. */
+  var DELIVERY = 'https://jayu-delivery.jayu-delivery.workers.dev';
+
+  function show(id) {
+    ['loading', 'ready', 'fallback'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
+  }
+
+  var session = null;
+  try { session = new URLSearchParams(location.search).get('session_id'); } catch (e) {}
+  if (! session || DELIVERY.indexOf('http') !== 0) { show('fallback'); return; }
+
+  fetch(DELIVERY + '/order?session_id=' + encodeURIComponent(session))
+    .then(function (r) { if (! r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (order) {
+      var product = (order.products || []).filter(function (p) { return p.key === 'shizen'; })[0];
+      if (! product) throw new Error('no product');
+
+      var windows = /Win/i.test(navigator.userAgent);
+      var mine = windows ? 'win' : 'mac';
+      var box = document.getElementById('downloads');
+      product.downloads
+        .slice().sort(function (a, b) { return (b.platform === mine) - (a.platform === mine); })
+        .forEach(function (d) {
+          var a = document.createElement('a');
+          a.className = 'btn' + (d.platform === mine ? ' main' : '');
+          a.href = d.url;
+          a.textContent = 'Download for ' + d.label;
+          box.appendChild(a);
+        });
+      if (order.email)
+        document.getElementById('emailed').textContent =
+          'The same links are in an email to ' + order.email + '. Keep it: they do not expire, and they are how you get updates.';
+      show('ready');
+
+      /* Purchase, once per order: a reload or a revisit must not count twice, and a
+         sandbox order must not count at all. */
+      var key = 'shizen-purchase-' + session;
+      var seen = false;
+      try { seen = !! localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (e) {}
+      if (! seen && ! order.test && typeof window.fbq === 'function')
+        window.fbq('track', 'Purchase', { content_name: 'Shizen', value: order.amount, currency: order.currency });
+    })
+    .catch(function () { show('fallback'); });
+})();
+</script>
+</body>
+</html>
