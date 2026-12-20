@@ -7,11 +7,11 @@ factory preset injected and the court driven a few frames into a dribble, then
 snapshotted at 2x. Nothing here is drawn by hand, so a change to the plugin's
 art is a re-run away from the page.
 
-    python3 tools/make-ledelay-shots.py [path/to/LeDELAY] [--hero screenshot.png]
+    python3 tools/make-ledelay-shots.py [path/to/LeDELAY] [--hero shot.png] [--editor shot.png]
 
 --hero takes a screenshot of the plugin (the whole window, bezel and all)
 instead of snapshotting the UI for the hero; the tile and the share card
-are cut from it as usual, and the editor still is shot as usual.
+are cut from it as usual. --editor does the same for the editor still.
 
 The LeDELAY repo defaults to ~/Developer/LeDELAY. Needs Xcode's swiftc (to
 build the harness once, into a temp dir) and Pillow.
@@ -44,8 +44,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 OUT = os.path.join(SITE, "assets", "ledelay")
 args = sys.argv[1:]
-HERO_SRC = args.pop(args.index("--hero") + 1) if "--hero" in args else None
-if HERO_SRC: args.remove("--hero")
+def flag(name):
+    if name not in args: return None
+    v = args.pop(args.index(name) + 1); args.remove(name); return v
+HERO_SRC, EDITOR_SRC = flag("--hero"), flag("--editor")
 LEDELAY = os.path.abspath(args[0] if args else os.path.expanduser("~/Developer/LeDELAY"))
 UI = os.path.join(LEDELAY, "ui", "index.html")
 PRESET = os.path.join(LEDELAY, "presets", "03-first-page.json")
@@ -104,9 +106,14 @@ x0, y0 = (w - tw) // 2, (h - th) // 2
 fit(hero.crop((x0, y0, x0 + tw, y0 + th)), 1100).save(os.path.join(OUT, "tile.jpg"), quality=84, optimize=True)
 
 # the editor, open on Le LEVEL over the same pattern
-editor = snap(UI, court_js("2020s") + " openEditor(); document.getAnimations().forEach(a=>{ try{a.finish()}catch(e){} }); loop(t+16); 'ok';",
-              os.path.join(work, "editor.png"), W, H)
-fit(editor.crop(frame(editor)), 1600).save(os.path.join(OUT, "handles-demo.jpg"), quality=86, optimize=True, progressive=True)
+if EDITOR_SRC:
+    editor = Image.open(EDITOR_SRC).convert("RGB")
+    editor = editor.crop(frame(editor, black=40))
+else:
+    editor = snap(UI, court_js("2020s") + " openEditor(); document.getAnimations().forEach(a=>{ try{a.finish()}catch(e){} }); loop(t+16); 'ok';",
+                  os.path.join(work, "editor.png"), W, H)
+    editor = editor.crop(frame(editor))
+fit(editor, 1600).save(os.path.join(OUT, "handles-demo.jpg"), quality=86, optimize=True, progressive=True)
 
 # the share card, from the hero just written
 card = snap(os.path.join(HERE, "og-card-ledelay.html"), "document.fonts.status", os.path.join(work, "og.png"), 1200, 630, wait=2)
