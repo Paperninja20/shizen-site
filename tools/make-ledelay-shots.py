@@ -7,7 +7,11 @@ factory preset injected and the court driven a few frames into a dribble, then
 snapshotted at 2x. Nothing here is drawn by hand, so a change to the plugin's
 art is a re-run away from the page.
 
-    python3 tools/make-ledelay-shots.py [path/to/LeDELAY]
+    python3 tools/make-ledelay-shots.py [path/to/LeDELAY] [--hero screenshot.png]
+
+--hero takes a screenshot of the plugin (the whole window, bezel and all)
+instead of snapshotting the UI for the hero; the tile and the share card
+are cut from it as usual, and the editor still is shot as usual.
 
 The LeDELAY repo defaults to ~/Developer/LeDELAY. Needs Xcode's swiftc (to
 build the harness once, into a temp dir) and Pillow.
@@ -39,7 +43,10 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 OUT = os.path.join(SITE, "assets", "ledelay")
-LEDELAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Developer/LeDELAY"))
+args = sys.argv[1:]
+HERO_SRC = args.pop(args.index("--hero") + 1) if "--hero" in args else None
+if HERO_SRC: args.remove("--hero")
+LEDELAY = os.path.abspath(args[0] if args else os.path.expanduser("~/Developer/LeDELAY"))
 UI = os.path.join(LEDELAY, "ui", "index.html")
 PRESET = os.path.join(LEDELAY, "presets", "03-first-page.json")
 W, H = 1072, 652                       # the plugin's base size (PluginEditor.cpp)
@@ -66,11 +73,15 @@ def court_js(era, frames=46):
     'ok';
     """
 
-def frame(im):
+def frame(im, black=22):
+    # the content box: the bezel is a run of near-black; a one-pixel bright line at a screenshot's edge is ignored
     px = im.load(); w, h = im.size
-    dark = lambda p: max(p) < 22
-    y = h // 2; x0 = next(x for x in range(w) if dark(px[x, y])); x1 = next(x for x in range(w - 1, 0, -1) if dark(px[x, y]))
-    x = w // 2; y0 = next(y for y in range(h) if dark(px[x, y])); y1 = next(y for y in range(h - 1, 0, -1) if dark(px[x, y]))
+    lit = lambda p: max(p) >= black
+    def edge(rng, at):
+        r = list(rng)
+        return next(v for i, v in enumerate(r[:-2]) if all(lit(at(r[i + k])) for k in range(3)))
+    y = h // 2; x0 = edge(range(w), lambda x: px[x, y]); x1 = edge(range(w - 1, -1, -1), lambda x: px[x, y])
+    x = w // 2; y0 = edge(range(h), lambda y: px[x, y]); y1 = edge(range(h - 1, -1, -1), lambda y: px[x, y])
     return (x0, y0, x1 + 1, y1 + 1)
 
 def fit(im, width):
@@ -79,11 +90,18 @@ def fit(im, width):
 os.makedirs(OUT, exist_ok=True)
 # One era is enough for the page as it stands; court_js takes any of the
 # three, which is how the era portraits were made when the page had them.
-shot = snap(UI, court_js("2020s"), os.path.join(work, "2020s.png"), W, H)
-hero = shot.crop(frame(shot))
+if HERO_SRC:
+    shot = Image.open(HERO_SRC).convert("RGB")
+    hero = shot.crop(frame(shot, black=40))
+else:
+    shot = snap(UI, court_js("2020s"), os.path.join(work, "2020s.png"), W, H)
+    hero = shot.crop(frame(shot))
 fit(hero, 1600).save(os.path.join(OUT, "hero.jpg"), quality=86, optimize=True, progressive=True)
-w, h = hero.size; th = round(w * 10 / 16); y0 = (h - th) // 2
-fit(hero.crop((0, y0, w, y0 + th)), 1100).save(os.path.join(OUT, "tile.jpg"), quality=84, optimize=True)
+# the 16:10 tile: the biggest centred 16:10 box that fits inside the hero, whichever way it is off
+w, h = hero.size
+tw, th = (w, round(w * 10 / 16)) if w / h <= 1.6 else (round(h * 16 / 10), h)
+x0, y0 = (w - tw) // 2, (h - th) // 2
+fit(hero.crop((x0, y0, x0 + tw, y0 + th)), 1100).save(os.path.join(OUT, "tile.jpg"), quality=84, optimize=True)
 
 # the editor, open on Le LEVEL over the same pattern
 editor = snap(UI, court_js("2020s") + " openEditor(); document.getAnimations().forEach(a=>{ try{a.finish()}catch(e){} }); loop(t+16); 'ok';",
