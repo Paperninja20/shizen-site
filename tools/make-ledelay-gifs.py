@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "assets", "ledelay")
 LEDELAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Developer/LeDELAY"))
 UI = os.path.join(LEDELAY, "ui", "index.html")
-preset = json.load(open(os.path.join(LEDELAY, "presets", "02-first-page.json")))
+preset = json.load(open(os.path.join(LEDELAY, "presets", "03-first-page.json")))
 
 FPS, KEEP, W = 25, 2, 420                    # captured fps, every KEEP-th frame kept, GIF width
 BOX = (720, 215, 1570, 1070)                 # the court around him, in the 2x snapshot

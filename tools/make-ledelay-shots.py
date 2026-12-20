@@ -41,7 +41,7 @@ SITE = os.path.dirname(HERE)
 OUT = os.path.join(SITE, "assets", "ledelay")
 LEDELAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Developer/LeDELAY"))
 UI = os.path.join(LEDELAY, "ui", "index.html")
-PRESET = os.path.join(LEDELAY, "presets", "02-first-page.json")
+PRESET = os.path.join(LEDELAY, "presets", "03-first-page.json")
 W, H = 1072, 652                       # the plugin's base size (PluginEditor.cpp)
 
 work = tempfile.mkdtemp(prefix="ledelay-shots.")
