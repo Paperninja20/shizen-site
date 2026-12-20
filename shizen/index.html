@@ -798,10 +798,10 @@ section { position: relative; z-index: 2; }
      NOT gated behind consent. If that changes, wrap the fbq('init'/'track')
      pair in the consent callback and leave the loader where it is.
 
-     NOTE: this pixel CANNOT see purchases. Checkout happens in a Lemon
-     Squeezy overlay on their domain, and a pixel cannot read across that
-     boundary. Purchase has to come from Lemon Squeezy's own Meta
-     integration, using this same id. -->
+     NOTE: this pixel CANNOT see purchases. Checkout happens on Stripe's
+     page (buy.stripe.com), and a pixel cannot read across that boundary.
+     To report Purchase, have the payment link redirect to a thank-you page
+     here after payment and fire it from that page. -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -845,14 +845,13 @@ fbq('track', 'PageView');
         </p>
 
         <div class="cta-row">
-          <!-- The live Lemon Squeezy checkout. `?embed=1`, plus lemon.js at
-               the foot of the page, opens it as an overlay rather than
-               navigating away - the buyer never leaves this page.
+          <!-- The live checkout: a Stripe payment link (Managed Payments), which
+               opens as a full page on buy.stripe.com.
                The price appears here, on the buy card's heading and on its
-               button - all three have to match the variant, or the overlay
+               button - all three have to match the variant, or checkout
                opens at a different number than the one that was clicked. -->
-          <a class="btn btn-buy lemonsqueezy-button"
-             href="https://jayusounds.lemonsqueezy.com/checkout/buy/c4462671-f0b1-47a6-9258-e3d3d8092ca2?embed=1&media=0">
+          <a class="btn btn-buy buy-link"
+             href="https://buy.stripe.com/28E7sKgDp2Kbbxi3D6frW00">
             Buy $39.99
           </a>
           <a class="btn btn-ghost" href="#hear">Hear it first</a>
@@ -1164,8 +1163,8 @@ fbq('track', 'PageView');
           <li>100 factory one-shots</li>
         </ul>
 
-        <a class="btn btn-buy lemonsqueezy-button"
-           href="https://jayusounds.lemonsqueezy.com/checkout/buy/c4462671-f0b1-47a6-9258-e3d3d8092ca2?embed=1&media=0">
+        <a class="btn btn-buy buy-link"
+           href="https://buy.stripe.com/28E7sKgDp2Kbbxi3D6frW00">
           Buy $39.99
         </a>
       </div>
@@ -1292,14 +1291,9 @@ fbq('track', 'PageView');
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
-<!-- Lemon Squeezy overlay checkout. Any link carrying .lemonsqueezy-button
-     and ?embed=1 opens in a modal rather than navigating away. -->
-<script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
-
 <!-- The one purchase-funnel signal this page CAN see.
-     Checkout itself happens in Lemon Squeezy's overlay, on their domain, so
-     Purchase never reaches this pixel - it has to come from their own Meta
-     integration. InitiateCheckout is the last event on our side of that
+     Checkout itself happens on Stripe's page, on their domain, so
+     Purchase never reaches this pixel. InitiateCheckout is the last event on our side of that
      boundary, and it is the one that separates "traffic arrived" from
      "traffic wanted it".
 
@@ -1307,7 +1301,7 @@ fbq('track', 'PageView');
      links, and a listener on each is two things to keep in step. -->
 <script>
 document.addEventListener('click', function (e) {
-  var a = e.target && e.target.closest && e.target.closest('.lemonsqueezy-button');
+  var a = e.target && e.target.closest && e.target.closest('.buy-link');
   if (! a || typeof window.fbq !== 'function') return;
   window.fbq('track', 'InitiateCheckout', {
     content_name: 'Shizen',
@@ -1320,18 +1314,19 @@ document.addEventListener('click', function (e) {
 <!-- Which channel the visit came from, carried through to the one place a
      purchase is actually visible.
 
-     The pixel cannot see a purchase: checkout happens in Lemon Squeezy's
-     overlay, on their origin. What DOES survive that boundary is the
+     The pixel cannot see a purchase: checkout happens on Stripe's page,
+     on their origin. What DOES survive that boundary is the
      discount code on the order, so an ad link carrying ?src=ig swaps the
      buy link's code - or adds one, now that the launch offer is over and
      the links carry none - for an ads-only code. Every order in
-     Lemon Squeezy bearing REELS10 came from the ads, and the buyer types
+     Stripe bearing REELS10 came from the ads, and the buyer types
      nothing.
 
      Add a row to CODES per channel; anything not listed pays full price. -->
 <script>
 (function adSource() {
-  var CODES = { ig: 'REELS10' };        /* ?src= value -> LS discount code */
+  var CODES = {};   /* ?src= value -> Stripe promotion code, e.g. { ig: 'REELS10' }. Empty since the move
+                       to Stripe (Dec 2026): no ad discount, so every visitor pays the listed price. */
   var KEY = 'shizen-src';
 
   var src = null;
@@ -1346,18 +1341,13 @@ document.addEventListener('click', function (e) {
   var code = src && CODES[src];
   if (! code) return;
 
-  [].forEach.call(document.querySelectorAll('.lemonsqueezy-button'), function (a) {
-    /* The href is written percent-encoded; a browser may hand it back
-       either way, so match both spellings of the brackets.
-
-       v2.249.0: APPEND when there is no code to replace. With the launch
-       offer over the buy links carry no discount at all, and a replace that
-       matches nothing fails silently - the swap would look wired up and do
-       nothing, which is the same trap as a code that does not exist. */
-    var re = /([?&]checkout(?:%5B|\[)discount_code(?:%5D|\])=)[^&]*/;
-    a.href = re.test(a.href)
-      ? a.href.replace(re, '$1' + code)
-      : a.href + '&checkout%5Bdiscount_code%5D=' + code;
+  [].forEach.call(document.querySelectorAll('.buy-link'), function (a) {
+    /* Stripe payment links take the code as ?prefilled_promo_code=. It only
+       applies if the link has "Allow promotion codes" on and the code
+       exists in Stripe; otherwise Stripe ignores it and charges full price. */
+    var u = new URL(a.href);
+    u.searchParams.set('prefilled_promo_code', code);
+    a.href = u.toString();
   });
 })();
 </script>
