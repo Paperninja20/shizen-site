@@ -10,7 +10,7 @@ HOW
     The plugin page is loaded offscreen (tools/uiprobe.swift) with the Init preset and nothing
     playing, so he stands at centre court with the ball in hand and, the bag being BASIC, the
     court title shows under him. Everything in the frame but the court and that title is hidden,
-    the page is snapped at 2x and cut to the picture inside the bezel.
+    the page is snapped at 2x and cut to the court canvas.
 """
 import json, os, subprocess, sys, tempfile
 from PIL import Image
@@ -42,16 +42,14 @@ js = f"""
   document.querySelector('.brandb').style.fontSize='73px';   /* the title 30% bigger than in the plugin */
   document.getAnimations().forEach(a=>{{ try{{a.finish()}}catch(e){{}} }});
   t+=16; loop(t);
-  JSON.stringify(document.getElementById('plugin').getBoundingClientRect());
+  JSON.stringify(document.getElementById('court').getBoundingClientRect());
 """
 snap = os.path.join(work, "snap.png")
 rect = json.loads(probe(UI, js, 1072, 652, snap))
 im = Image.open(snap).convert("RGB")
 k = im.width / 1072
 im = im.crop(tuple(round(v * k) for v in (rect["left"], rect["top"], rect["right"], rect["bottom"])))
-# the picture inside the bezel, a quarter narrower than the plugin, cut from the middle; no bezel
-bezel = round(16 * k * (rect["width"] / 1072))
-im = im.crop((bezel, bezel, im.width - bezel, im.height - bezel))
+# the court canvas alone (no bezel, none of the plugin's ground above or below it), a quarter narrower, from the middle
 cut = round(im.width * 0.125)
 im = im.crop((cut, 0, im.width - cut, im.height))
 im = im.resize((WIDTH, round(WIDTH * im.height / im.width)), Image.LANCZOS)
