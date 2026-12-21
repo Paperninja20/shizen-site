@@ -3,7 +3,8 @@ holding the ball and the court title under him, every control hidden.
 
     python3 tools/make-ledelay-card.py [path/to/LeDELAY]      (default ~/Developer/LeDELAY)
 
-Writes assets/ledelay/stripe-card.png, 2048 wide (Stripe takes pictures up to 2 MB).
+Writes assets/ledelay/stripe-card.png, 2048 wide (Stripe takes pictures up to 2 MB): the plugin's
+frame a quarter narrower, cut from the middle, with the title at 1.3x.
 
 HOW
     The plugin page is loaded offscreen (tools/uiprobe.swift) with the Init preset and nothing
@@ -38,6 +39,7 @@ js = f"""
   Object.assign(P,pj.params); P.era="2020s"; Host.applyUiState(pj.ui); presetName=pj.name; updatePresetChip(); render();
   let t=performance.now(); last=t; for(let i=0;i<40;i++){{ t+=16; loop(t); }}
   for(const el of document.querySelectorAll('#plugin > *')) if(!el.matches('.court, .brandb')) el.style.display='none';
+  document.querySelector('.brandb').style.fontSize='73px';   /* the title 30% bigger than in the plugin */
   document.getAnimations().forEach(a=>{{ try{{a.finish()}}catch(e){{}} }});
   t+=16; loop(t);
   JSON.stringify(document.getElementById('plugin').getBoundingClientRect());
@@ -47,6 +49,13 @@ rect = json.loads(probe(UI, js, 1072, 652, snap))
 im = Image.open(snap).convert("RGB")
 k = im.width / 1072
 im = im.crop(tuple(round(v * k) for v in (rect["left"], rect["top"], rect["right"], rect["bottom"])))
+# a quarter narrower than the plugin, cut from the middle of the picture inside the bezel, which is put back
+bezel = round(16 * k * (rect["width"] / 1072))
+inner = im.crop((bezel, bezel, im.width - bezel, im.height - bezel))
+cut = round(inner.width * 0.125)
+inner = inner.crop((cut, 0, inner.width - cut, inner.height))
+framed = Image.new("RGB", (inner.width + 2 * bezel, inner.height + 2 * bezel), "#17171a")
+framed.paste(inner, (bezel, bezel)); im = framed
 im = im.resize((WIDTH, round(WIDTH * im.height / im.width)), Image.LANCZOS)
 im.save(OUT, optimize=True)
 print(f"{os.path.relpath(OUT, SITE)}  {im.size[0]}x{im.size[1]}  {os.path.getsize(OUT) // 1024} KB")
