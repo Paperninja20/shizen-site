@@ -3,14 +3,14 @@ holding the ball and the court title under him, every control hidden.
 
     python3 tools/make-ledelay-card.py [path/to/LeDELAY]      (default ~/Developer/LeDELAY)
 
-Writes assets/ledelay/stripe-card.png, 2048 wide (Stripe takes pictures up to 2 MB): the plugin's
-frame a quarter narrower, cut from the middle, with the title at 1.3x.
+Writes assets/ledelay/stripe-card.png, 2048 wide (Stripe takes pictures up to 2 MB): the picture
+a quarter narrower than the plugin, cut from the middle, with the title at 1.3x, no bezel.
 
 HOW
     The plugin page is loaded offscreen (tools/uiprobe.swift) with the Init preset and nothing
     playing, so he stands at centre court with the ball in hand and, the bag being BASIC, the
     court title shows under him. Everything in the frame but the court and that title is hidden,
-    the page is snapped at 2x and cut to the plugin's bezel.
+    the page is snapped at 2x and cut to the picture inside the bezel.
 """
 import json, os, subprocess, sys, tempfile
 from PIL import Image
@@ -49,13 +49,11 @@ rect = json.loads(probe(UI, js, 1072, 652, snap))
 im = Image.open(snap).convert("RGB")
 k = im.width / 1072
 im = im.crop(tuple(round(v * k) for v in (rect["left"], rect["top"], rect["right"], rect["bottom"])))
-# a quarter narrower than the plugin, cut from the middle of the picture inside the bezel, which is put back
+# the picture inside the bezel, a quarter narrower than the plugin, cut from the middle; no bezel
 bezel = round(16 * k * (rect["width"] / 1072))
-inner = im.crop((bezel, bezel, im.width - bezel, im.height - bezel))
-cut = round(inner.width * 0.125)
-inner = inner.crop((cut, 0, inner.width - cut, inner.height))
-framed = Image.new("RGB", (inner.width + 2 * bezel, inner.height + 2 * bezel), "#17171a")
-framed.paste(inner, (bezel, bezel)); im = framed
+im = im.crop((bezel, bezel, im.width - bezel, im.height - bezel))
+cut = round(im.width * 0.125)
+im = im.crop((cut, 0, im.width - cut, im.height))
 im = im.resize((WIDTH, round(WIDTH * im.height / im.width)), Image.LANCZOS)
 im.save(OUT, optimize=True)
 print(f"{os.path.relpath(OUT, SITE)}  {im.size[0]}x{im.size[1]}  {os.path.getsize(OUT) // 1024} KB")
