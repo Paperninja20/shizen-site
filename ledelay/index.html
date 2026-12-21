@@ -206,7 +206,8 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 }
 .pane:not(.is-active) { position: absolute; top: 0; left: 0; width: 100%; }
 .pane.is-active { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
-.pane.is-active ~ .pane { transform: translateX(40px); }
+/* Which way a pane slides is set by the script per move (an inline transform),
+   so Next always moves right and Previous left, wrapping included. */
 @media (min-width: 700px) {
   .panes { display: grid; align-items: start; }
   .pane, .pane:not(.is-active) { grid-area: 1 / 1; position: static; width: auto; }
@@ -488,8 +489,21 @@ fbq('track', 'PageView');
     var wide = window.matchMedia('(min-width: 700px)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function show(i) {
+    // dir is +1 for a move to the right, -1 to the left: the pane coming in
+    // starts on that side and the one going out leaves on the other, so a
+    // wrap from the last pane to the first still reads as moving on.
+    function show(i, dir) {
       i = (i + panes.length) % panes.length;
+      dir = dir || 1;
+      var leaving = panes[current], entering = panes[i];
+      if (entering !== leaving) {
+        entering.style.transition = 'none';
+        entering.style.transform = 'translateX(' + (40 * dir) + 'px)';
+        void entering.offsetWidth;                 /* let that land before it animates */
+        entering.style.transition = '';
+        entering.style.transform = '';
+        leaving.style.transform = 'translateX(' + (-40 * dir) + 'px)';
+      }
       current = i;
       panes.forEach(function (p, k) {
         var on = k === i;
@@ -505,12 +519,12 @@ fbq('track', 'PageView');
     function start() {
       stop();
       if (! wide.matches || still.matches || hovering || ! visible || document.hidden) return;
-      timer = setInterval(function () { show(current + 1); }, 8000);
+      timer = setInterval(function () { show(current + 1, 1); }, 8000);
     }
-    function nudge(i) { show(i); start(); }   /* a manual move restarts the clock */
+    function nudge(i, dir) { show(i, dir); start(); }   /* a manual move restarts the clock */
 
     [].forEach.call(root.querySelectorAll('.car-arrow'), function (b) {
-      b.addEventListener('click', function () { nudge(current + Number(b.getAttribute('data-dir'))); });
+      b.addEventListener('click', function () { var d = Number(b.getAttribute('data-dir')); nudge(current + d, d); });
     });
 
     var x0 = null;
@@ -519,7 +533,7 @@ fbq('track', 'PageView');
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) < 48) return;
-      nudge(current + (dx < 0 ? 1 : -1));
+      nudge(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     }, { passive: true });
 
     root.addEventListener('mouseenter', function () { hovering = true; stop(); });
@@ -537,7 +551,7 @@ fbq('track', 'PageView');
 
     function fromHash() {
       var k = panes.map(function (p) { return '#' + p.id; }).indexOf(location.hash);
-      if (k >= 0) nudge(k);
+      if (k >= 0) nudge(k, k >= current ? 1 : -1);
     }
     window.addEventListener('hashchange', fromHash);
     fromHash();
