@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you — LeDELAY</title>
+<meta name="robots" content="noindex">
+<style>
+/* The LeDELAY page's palette and lettering, cut down to what one card needs. */
+@font-face { font-family: "Beaver Punch"; font-style: normal; font-weight: 400; font-display: swap;
+             src: url(/assets/ledelay/fonts/BeaverPunch.otf) format("opentype"); }
+@font-face { font-family: "Saira"; font-style: normal; font-weight: 400 800; font-display: swap;
+             src: url(/assets/ledelay/fonts/Saira-normal.woff2) format("woff2"); }
+:root {
+  --orange: #ff7a1a; --amber: #ffc23d; --gold: #ffd23f; --cream: #f3f5fa; --ink: #0a0e18;
+  --bg: #262231; --bg-deep: #1c1926; --text-soft: #c2bccd;
+  --line: rgba(243,245,250,0.14);
+  --display: "Beaver Punch", "Saira", "Arial Black", system-ui, sans-serif;
+  --body: "Saira", "Avenir Next", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+  font: 500 17px/1.6 var(--body); color: var(--cream); background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.card {
+  width: min(560px, 100%); padding: clamp(28px, 6vw, 48px); text-align: center;
+  background: var(--bg-deep); border: 1.5px solid var(--line); border-radius: 10px;
+}
+.king { width: 150px; height: auto; margin: 0 auto 10px; border-radius: 8px; border: 1.5px solid var(--line); display: block; }
+h1 {
+  font-family: var(--display); font-weight: 400; letter-spacing: 0.02em; line-height: 1.05;
+  font-size: clamp(38px, 8vw, 54px); margin: 0 0 0.4em;
+  color: var(--orange); -webkit-text-stroke: 0.045em var(--ink); paint-order: stroke fill; text-shadow: 0.06em 0.06em 0 var(--ink);
+}
+p { margin: 0 0 1em; }
+.soft { color: var(--text-soft); font-size: 0.95rem; }
+.downloads { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 22px 0 18px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 26px;
+  border-radius: 6px; border: 2.5px solid rgba(243,245,250,0.35); text-decoration: none; color: var(--cream);
+  font-family: var(--display); font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  transition: transform 120ms ease, box-shadow 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn.main { background: var(--orange); color: var(--ink); border-color: var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.btn.main:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); color: var(--ink); }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+a { color: var(--amber); }
+a:hover { color: var(--gold); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .btn, .btn.main:hover { transition: none; transform: none; } }
+</style>
+
+<!-- Meta pixel, same id as the LeDELAY page. This is the one page that CAN see a purchase:
+     Stripe sends the buyer back here with ?session_id=, and Purchase is fired below once the
+     delivery service confirms that order was paid. -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1120773300951142');
+fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<main class="card">
+  <img class="king" src="/assets/ledelay/basic-dribble.gif" width="420" height="422" alt="">
+  <h1>Thank you</h1>
+
+  <div id="loading"><p>Fetching your download…</p></div>
+
+  <div id="ready" hidden>
+    <p>LeDELAY is yours. Download it here:</p>
+    <div class="downloads" id="downloads"></div>
+    <p class="soft" id="emailed"></p>
+    <p class="soft">The installer adds the VST3, the CLAP and the standalone app, and on a Mac the Audio Unit too.</p>
+  </div>
+
+  <div id="fallback" hidden>
+    <p>Your download link is on its way to the email address you paid with. It usually arrives within a minute; check spam if it doesn't.</p>
+    <p class="soft">Nothing after ten minutes? Write to <a href="mailto:prodjayu@gmail.com?subject=LeDELAY%20download">prodjayu@gmail.com</a> and it will be sorted out.</p>
+  </div>
+
+  <p class="soft"><a href="/ledelay/">Back to LeDELAY</a></p>
+</main>
+
+<script>
+(function () {
+  /* The delivery Worker (~/Developer/jayu-delivery). It looks the order up in Stripe and
+     answers with the same signed download links the email carries. */
+  var DELIVERY = 'https://jayu-delivery.jayu-delivery.workers.dev';
+
+  function show(id) {
+    ['loading', 'ready', 'fallback'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
+  }
+
+  var session = null;
+  try { session = new URLSearchParams(location.search).get('session_id'); } catch (e) {}
+  if (! session || DELIVERY.indexOf('http') !== 0) { show('fallback'); return; }
+
+  fetch(DELIVERY + '/order?session_id=' + encodeURIComponent(session))
+    .then(function (r) { if (! r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (order) {
+      var product = (order.products || []).filter(function (p) { return p.key === 'ledelay'; })[0];
+      if (! product) throw new Error('no product');
+
+      var windows = /Win/i.test(navigator.userAgent);
+      var mine = windows ? 'win' : 'mac';
+      var box = document.getElementById('downloads');
+      product.downloads
+        .slice().sort(function (a, b) { return (b.platform === mine) - (a.platform === mine); })
+        .forEach(function (d) {
+          var a = document.createElement('a');
+          a.className = 'btn' + (d.platform === mine ? ' main' : '');
+          a.href = d.url;
+          a.textContent = 'Download for ' + d.label;
+          box.appendChild(a);
+        });
+      if (order.email)
+        document.getElementById('emailed').textContent =
+          'The same links are in an email to ' + order.email + '. Keep it: they do not expire, and they are how you get updates.';
+      show('ready');
+
+      /* Purchase, once per order: a reload or a revisit must not count twice, and a
+         sandbox order must not count at all. */
+      var key = 'ledelay-purchase-' + session;
+      var seen = false;
+      try { seen = !! localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (e) {}
+      if (! seen && ! order.test && typeof window.fbq === 'function')
+        window.fbq('track', 'Purchase', { content_name: 'LeDELAY', value: order.amount, currency: order.currency });
+    })
+    .catch(function () { show('fallback'); });
+})();
+</script>
+</body>
+</html>
