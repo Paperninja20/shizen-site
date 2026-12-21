@@ -180,8 +180,38 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 }
 .card p { font-size: 0.98rem; }
 
-/* the editor demo: a screen like the hero's, the clip filling it */
-.demo { aspect-ratio: 1600 / 948; max-width: 980px; margin: 0 auto; }
+/* --- the feature carousel ------------------------------------------------- */
+/* The two headings are the tabs: the chosen one is orange like every h2, the
+   other one sits dim beside it. The band is as tall as the pane on show: the
+   hidden one is lifted out of the flow, so on a phone, where the two cards
+   stack, the editor pane does not sit over a long empty gap. */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 4vw, 44px); margin: 0 0 6px; }
+.tab {
+  background: none; border: 0; padding: 0; cursor: pointer; margin: 0 0 0.35em;
+  font-family: var(--display); font-weight: 400; letter-spacing: 0.02em;
+  font-size: clamp(34px, 5vw, 54px); line-height: 1.05;
+  color: #6d6680;
+  -webkit-text-stroke: 0.045em var(--ink); paint-order: stroke fill;
+  text-shadow: 0.06em 0.06em 0 var(--ink);
+  transition: color 160ms ease;
+}
+.tab:hover { color: var(--gold); }
+.tab.is-active { color: var(--orange); cursor: default; }
+.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; border-radius: 4px; }
+.panes { position: relative; overflow: hidden; }
+.pane {
+  transition: transform 320ms ease, opacity 320ms ease, visibility 0s linear 320ms;
+  visibility: hidden; opacity: 0; transform: translateX(-32px);
+}
+.pane:not(.is-active) { position: absolute; top: 0; left: 0; width: 100%; }
+.pane.is-active { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.pane.is-active ~ .pane { transform: translateX(32px); }
+.pane-lead { margin-bottom: clamp(18px, 2.6vw, 28px); }
+.panes.is-swiping .pane { transition: none; }
+
+/* the editor demo: a screen like the hero's, the clip filling it. Sized so
+   its pane is about as tall as the dribble cards beside it in the carousel. */
+.demo { aspect-ratio: 1600 / 948; max-width: 800px; margin: 0 auto; }
 .demo-clip { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
 
 
@@ -222,7 +252,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn { transition: none; }
+  .btn, .tab, .pane { transition: none; }
 }
 </style>
 
@@ -286,50 +316,54 @@ fbq('track', 'PageView');
   </div>
 
   <div class="wrap">
-    <section class="band" id="bags">
-      <div class="band-head">
-        <h2>Multitap delay</h2>
-        <p class="soft">
-          You can choose between a plain delay or a multitap pattern, and each delay tap is represented as a dribble.
-        </p>
+    <!-- Two features, one slot: the headings are the tabs. Click one (or
+         swipe, or use the arrow keys on a tab) and the other panel slides
+         in. #bags and #how keep their ids so the nav and old links land. -->
+    <section class="band carousel" id="features">
+      <div class="tabs" role="tablist" aria-label="LeDELAY features">
+        <button class="tab is-active" type="button" role="tab" id="tab-bags"
+                aria-selected="true" aria-controls="bags">Multitap delay</button>
+        <button class="tab" type="button" role="tab" id="tab-how"
+                aria-selected="false" aria-controls="how" tabindex="-1">LeHANDLES</button>
       </div>
-      <div class="cards two">
-        <div class="card">
-          <img class="card-gif" src="../assets/ledelay/basic-dribble.gif?v=20261220" width="420" height="422" loading="lazy"
-               alt="The Echo King dribbling one ball, a steady bounce every quarter note.">
-          <h3>BASIC</h3>
-          <p>A normal delay</p>
+      <div class="panes">
+        <div class="pane is-active" role="tabpanel" id="bags" aria-labelledby="tab-bags">
+          <p class="soft pane-lead">
+            You can choose between a plain delay or a multitap pattern, and each delay tap is represented as a dribble.
+          </p>
+        <div class="cards two">
+          <div class="card">
+            <img class="card-gif" src="../assets/ledelay/basic-dribble.gif?v=20261220" width="420" height="422" loading="lazy"
+                 alt="The Echo King dribbling one ball, a steady bounce every quarter note.">
+            <h3>BASIC</h3>
+            <p>A normal delay</p>
+          </div>
+          <div class="card">
+            <img class="card-gif" src="../assets/ledelay/deep-dribble.gif?v=20261220" width="420" height="422" loading="lazy"
+                 alt="The Echo King dribbling two balls at once, each on its own syncopated pattern.">
+            <h3>DEEP</h3>
+            <p>A multi-tap delay, where each dribble has its own editable level, pan, and pitch</p>
+          </div>
         </div>
-        <div class="card">
-          <img class="card-gif" src="../assets/ledelay/deep-dribble.gif?v=20261220" width="420" height="422" loading="lazy"
-               alt="The Echo King dribbling two balls at once, each on its own syncopated pattern.">
-          <h3>DEEP</h3>
-          <p>A multi-tap delay, where each dribble has its own editable level, pan, and pitch</p>
         </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="wrap">
-    <section class="band" id="how">
-      <div class="band-head">
-        <h2>LeHANDLES</h2>
-        <p class="soft">
-          Intuitively control each dribble’s level, panning, and pitch.
-        </p>
-      </div>
-      <!-- TODO record the clip: clicking a pattern into the bar, EDIT, then
-           adjusting Pan, Level and Pitch in the editor. Export it muted,
-           1600 px wide or so, H.264 mp4, and drop it at
-           assets/ledelay/handles-demo.mp4 with a first frame saved as
-           assets/ledelay/handles-demo.jpg. Until the mp4 exists the poster
-           shows on its own. -->
-      <div class="screen demo">
-        <video class="demo-clip" playsinline muted loop
-               preload="metadata" disablepictureinpicture
-               poster="../assets/ledelay/handles-demo.jpg?v=20261220"
-               src="../assets/ledelay/handles-demo.mp4"
-               aria-label="Clicking a delay pattern into the LeHANDLES bar, then setting each handle's pan, level and pitch in the editor."></video>
+        <div class="pane" role="tabpanel" id="how" aria-labelledby="tab-how" aria-hidden="true" inert>
+          <p class="soft pane-lead">
+            Intuitively control each dribble’s level, panning, and pitch.
+          </p>
+        <!-- TODO record the clip: clicking a pattern into the bar, EDIT, then
+             adjusting Pan, Level and Pitch in the editor. Export it muted,
+             1600 px wide or so, H.264 mp4, and drop it at
+             assets/ledelay/handles-demo.mp4 with a first frame saved as
+             assets/ledelay/handles-demo.jpg. Until the mp4 exists the poster
+             shows on its own. -->
+        <div class="screen demo">
+          <video class="demo-clip" playsinline muted loop
+                 preload="metadata" disablepictureinpicture
+                 poster="../assets/ledelay/handles-demo.jpg?v=20261220"
+                 src="../assets/ledelay/handles-demo.mp4"
+                 aria-label="Clicking a delay pattern into the LeHANDLES bar, then setting each handle's pan, level and pitch in the editor."></video>
+        </div>
+        </div>
       </div>
     </section>
   </div>
@@ -351,7 +385,7 @@ fbq('track', 'PageView');
           </dl>
         </div>
         <div>
-          <h2>What has changed</h2>
+          <h2>Updates</h2>
           <ol class="changelog">
             <li>
               <span><span class="cl-ver">0.1.0</span><span class="cl-date">in the works</span></span>
@@ -367,8 +401,8 @@ fbq('track', 'PageView');
     <section class="band" id="contact">
       <h2>Say hello</h2>
       <p class="contact-line">
-        Questions, bugs, a pattern you are proud of: email me at
-        <a href="mailto:prodjayu@gmail.com">prodjayu@gmail.com</a>.
+        If you have any questions or experience any bugs, please email me at
+        <a href="mailto:prodjayu@gmail.com">prodjayu@gmail.com</a>!
       </p>
       <!-- Hidden until an endpoint is pasted into the newsletter() script
            below, the same way the Shizen page does it. -->
@@ -430,6 +464,62 @@ fbq('track', 'PageView');
 <!-- The Echo King is a parody mascot. No real player's name, no team names
      or logos, anywhere on this page - team colours only. -->
 <script>
+  // The feature carousel: the headings are tabs, swipes and arrow keys move
+  // between the panes, and a link to #bags or #how opens the right one.
+  (function carousel() {
+    var root = document.getElementById('features');
+    if (! root) return;
+    var tabs = [].slice.call(root.querySelectorAll('.tab'));
+    var panes = [].slice.call(root.querySelectorAll('.pane'));
+    var panesBox = root.querySelector('.panes');
+    var current = 0;
+
+    function show(i, focusTab) {
+      i = (i + panes.length) % panes.length;
+      current = i;
+      tabs.forEach(function (t, k) {
+        var on = k === i;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      panes.forEach(function (p, k) {
+        var on = k === i;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) p.removeAttribute('inert'); else p.setAttribute('inert', '');
+        if (! on) { var v = p.querySelector('video'); if (v) v.pause(); }
+      });
+      if (focusTab) tabs[i].focus();
+    }
+
+    tabs.forEach(function (t, k) {
+      t.addEventListener('click', function () { show(k); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { show(k + 1, true); e.preventDefault(); }
+        if (e.key === 'ArrowLeft')  { show(k - 1, true); e.preventDefault(); }
+      });
+    });
+
+    // A swipe on the panes.
+    var x0 = null;
+    panesBox.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    panesBox.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) < 48) return;
+      show(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // #how from the nav (or an old link) opens the editor pane.
+    function fromHash() {
+      var k = panes.map(function (p) { return '#' + p.id; }).indexOf(location.hash);
+      if (k >= 0) show(k);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  })();
+
   // The demo clip plays while it is on screen and pauses off it: a looping
   // video in a background tab is work nobody asked for.
   (function demoClip() {
