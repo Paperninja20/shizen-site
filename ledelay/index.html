@@ -186,7 +186,12 @@ p { margin: 0 0 1em; max-width: var(--measure); }
    keeps one height and nothing below it moves when the band rotates by
    itself. On a phone the cards stack, the band only moves on a tap or a
    swipe, and its height follows the pane on show. */
-.carousel { background: var(--bg-deep); border-top: 0; padding-block: clamp(36px, 5vw, 64px); }
+.carousel {
+  background: var(--bg-deep); padding-block: clamp(36px, 5vw, 64px);
+  /* its own lines, top and bottom, edge to edge like the band itself */
+  border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line);
+}
+.carousel + .wrap .band { border-top: 0; }   /* the band under it would double the line */
 .car-grid { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
 @media (min-width: 700px) { .car-grid { grid-template-columns: 64px 1fr 64px; gap: clamp(8px, 1.6vw, 20px); } }
 /* The arrows are the plugin's own: the ◀ ▶ glyphs in broadcast red, bare,
