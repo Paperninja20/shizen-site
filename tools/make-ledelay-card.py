@@ -50,6 +50,10 @@ im = Image.open(snap).convert("RGB")
 k = im.width / 1072
 im = im.crop(tuple(round(v * k) for v in (rect["left"], rect["top"], rect["right"], rect["bottom"])))
 # the court canvas alone (no bezel, none of the plugin's ground above or below it), a quarter narrower, from the middle
+# the snapshot's rounding lets a few rows of the bezel in at the bottom: trim whatever is near-black down there
+px = im.load(); x = im.width // 2; bottom = im.height
+while bottom > 0 and sum(px[x, bottom - 1]) < 120: bottom -= 1
+im = im.crop((0, 0, im.width, bottom))
 cut = round(im.width * 0.125)
 im = im.crop((cut, 0, im.width - cut, im.height))
 im = im.resize((WIDTH, round(WIDTH * im.height / im.width)), Image.LANCZOS)
