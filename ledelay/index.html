@@ -187,20 +187,18 @@ p { margin: 0 0 1em; max-width: var(--measure); }
    itself. On a phone the cards stack, the band only moves on a tap or a
    swipe, and its height follows the pane on show. */
 .carousel { background: var(--bg-deep); border-top: 0; padding-block: clamp(36px, 5vw, 64px); }
-.car-grid { display: grid; grid-template-columns: 36px 1fr 36px; gap: 10px; align-items: center; }
-@media (min-width: 700px) { .car-grid { grid-template-columns: 48px 1fr 48px; gap: clamp(12px, 2vw, 28px); } }
+.car-grid { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
+@media (min-width: 700px) { .car-grid { grid-template-columns: 64px 1fr 64px; gap: clamp(8px, 1.6vw, 20px); } }
+/* The arrows are the plugin's own: the ◀ ▶ glyphs in broadcast red, bare,
+   white on hover. Only larger. */
 .car-arrow {
-  width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(243,245,250,0.06); color: var(--cream);
-  border: 2px solid rgba(243,245,250,0.22);
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  background: none; border: 0; padding: 8px 0; cursor: pointer; line-height: 1;
+  font-family: var(--display); font-size: clamp(34px, 4.6vw, 56px); color: var(--red);
+  transition: color 120ms ease, transform 120ms ease;
 }
-@media (min-width: 700px) { .car-arrow { width: 48px; height: 48px; } }
-.car-arrow svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.car-arrow:hover { border-color: var(--gold); color: var(--gold); background: rgba(243,245,250,0.1); }
-.car-arrow:active { transform: translateY(1px); }
-.car-arrow:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.car-arrow:hover { color: #fff; }
+.car-arrow:active { transform: scale(0.92); }
+.car-arrow:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
 .panes { position: relative; overflow: hidden; min-width: 0; }
 .pane {
   transition: transform 360ms ease, opacity 360ms ease, visibility 0s linear 360ms;
@@ -330,9 +328,7 @@ fbq('track', 'PageView');
        old links land. -->
   <section class="band carousel" id="features" aria-roledescription="carousel" aria-label="LeDELAY features">
     <div class="wrap car-grid">
-      <button class="car-arrow" type="button" data-dir="-1" aria-label="Previous feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
+      <button class="car-arrow" type="button" data-dir="-1" aria-label="Previous feature">◀</button>
       <div class="panes" aria-live="polite">
         <div class="pane is-active" role="group" aria-roledescription="slide" id="bags" aria-label="1 of 2">
           <div class="band-head">
@@ -378,9 +374,7 @@ fbq('track', 'PageView');
           </div>
         </div>
       </div>
-      <button class="car-arrow" type="button" data-dir="1" aria-label="Next feature">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
+      <button class="car-arrow" type="button" data-dir="1" aria-label="Next feature">▶</button>
       <div class="car-dots" aria-hidden="true"><span class="is-active"></span><span></span></div>
     </div>
   </section>
