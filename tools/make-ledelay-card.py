@@ -3,7 +3,7 @@ holding the ball and the court title under him, every control hidden.
 
     python3 tools/make-ledelay-card.py [path/to/LeDELAY]      (default ~/Developer/LeDELAY)
 
-Writes assets/ledelay/stripe-card.png, 2048 wide (Stripe takes pictures up to 2 MB): the picture
+Writes assets/ledelay/stripe-card.png, 2048 wide, and assets/ledelay/tile.jpg (the home page's channel, 16:10) (Stripe takes pictures up to 2 MB): the picture
 a quarter narrower than the plugin, cut from the middle, with the title at 1.3x, no bezel.
 
 HOW
@@ -54,8 +54,16 @@ im = im.crop(tuple(round(v * k) for v in (rect["left"], rect["top"], rect["right
 px = im.load(); x = im.width // 2; bottom = im.height
 while bottom > 0 and sum(px[x, bottom - 1]) < 120: bottom -= 1
 im = im.crop((0, 0, im.width, bottom))
+court = im   # the whole court, kept for the tile below
 cut = round(im.width * 0.125)
 im = im.crop((cut, 0, im.width - cut, im.height))
 im = im.resize((WIDTH, round(WIDTH * im.height / im.width)), Image.LANCZOS)
 im.save(OUT, optimize=True)
 print(f"{os.path.relpath(OUT, SITE)}  {im.size[0]}x{im.size[1]}  {os.path.getsize(OUT) // 1024} KB")
+
+# the home page's channel tile: the same scene, 16:10 (the console's tile), the full height of the court
+TILE = os.path.join(SITE, "assets", "ledelay", "tile.jpg")
+tw = round(court.height * 16 / 10); x0 = (court.width - tw) // 2
+tile = court.crop((x0, 0, x0 + tw, court.height)).resize((1100, round(1100 * 10 / 16)), Image.LANCZOS)
+tile.save(TILE, quality=86, optimize=True)
+print(f"{os.path.relpath(TILE, SITE)}  {tile.size[0]}x{tile.size[1]}  {os.path.getsize(TILE) // 1024} KB")

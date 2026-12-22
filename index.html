@@ -136,7 +136,7 @@ body {
     0 18px 60px rgba(0,0,0,0.7);
 }
 
-/* The picture itself: a grille, scanlines and a vignette, in that order.
+/* The picture itself: a grille and a vignette, in that order (the scanlines went).
    Deliberately faint - the reference is a blue test card with nothing to
    read, and this has a UI under it. All of it is tunable in one place. */
 .crt {
@@ -148,9 +148,6 @@ body {
       rgba(255,0,0,0.035) 0px, rgba(255,0,0,0.035) 1px,
       rgba(0,255,0,0.035) 1px, rgba(0,255,0,0.035) 2px,
       rgba(0,80,255,0.035) 2px, rgba(0,80,255,0.035) 3px),
-    repeating-linear-gradient(0deg,
-      rgba(0,0,0,0.085) 0px, rgba(0,0,0,0.085) 1px,
-      transparent 1px, transparent 3px),
     /* The phosphor cast, LAST in the stack so it sits under the grille and
        tints what shows through rather than colouring the grille itself. A
        flat wash rather than a blend mode: soft-light and screen both lift
@@ -793,15 +790,17 @@ fbq('track', 'PageView');
           </span>
         </a>
 
-        <!-- LeDELAY. A still of the plugin rather than a card-and-clip
-             crossfade: the tile IS the product, the way the Shizen one is,
-             and its screen is already a picture. assets/ledelay/tile.jpg is
-             a 16:10 crop of the real UI, made by tools/make-ledelay-shots.py.
-             The hover script below only animates a tile that carries a
-             .ch-clip, so this one needs nothing from it. -->
+        <!-- LeDELAY, card-and-clip like Shizen's. The card is the Echo King
+             on the court with the title (assets/ledelay/tile.jpg, from
+             tools/make-ledelay-card.py); the clip is a short recording of
+             the plugin, which the crossfade shows every few seconds and a
+             hover holds. -->
         <a class="channel is-live" href="/ledelay/">
           <span class="ch-art">
-            <img class="ch-layer" src="assets/ledelay/tile.jpg?v=20261220" alt="LeDELAY">
+            <img class="ch-layer" src="assets/ledelay/tile.jpg?v=20261221" alt="LeDELAY">
+            <video class="ch-layer ch-clip" autoplay muted loop playsinline
+                   poster="assets/video/ledelay-tile-poster.jpg"
+                   src="assets/video/ledelay-tile.mp4"></video>
           </span>
         </a>
 
