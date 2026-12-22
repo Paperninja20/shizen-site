@@ -147,8 +147,6 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .btn-buy:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--ink); }
 .btn-ghost { background: transparent; color: var(--cream); border-color: rgba(243,245,250,0.35); }
 .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
-/* Until there is something to buy: looks pressed, goes nowhere. */
-.btn-soon { background: #3a3346; color: var(--cream); box-shadow: 0 3px 0 var(--ink); cursor: default; }
 
 /* --- hero ----------------------------------------------------------------- */
 .hero { display: grid; gap: clamp(24px, 4vw, 48px); align-items: center; padding-block: clamp(20px, 4vw, 48px) clamp(28px, 5vw, 64px); }
@@ -310,14 +308,16 @@ fbq('track', 'PageView');
           Turn your echo pattern into a fully customizable dribble pattern.
         </p>
         <div class="cta-row">
-          <!-- TODO when LeDELAY goes on sale: swap this for a Stripe payment link,
-               as on the Shizen page -
-                 <a class="btn btn-buy buy-link"
-                    href="https://buy.stripe.com/LINK">Buy $NN</a>
-               The price appears here and in the Get it band; move both together. -->
-          <span class="btn btn-soon" aria-disabled="true">Coming soon</span>
-          <a class="btn btn-ghost" href="#contact">Get an email when it drops</a>
+          <!-- The live checkout: a Stripe payment link, which opens as a full
+               page on buy.stripe.com and sends the buyer back to /ledelay/thanks/.
+               The price here has to match the link's. -->
+          <a class="btn btn-buy buy-link"
+             href="https://buy.stripe.com/fZucN49aX4Sj6cY1uYfrW01">
+            Buy $9.99
+          </a>
+          <a class="btn btn-ghost" href="#how">See the editor</a>
         </div>
+        <p class="price-note">One-time purchase. Free updates. No subscription.</p>
         <p class="formats">VST3 &nbsp;·&nbsp; Audio Unit &nbsp;·&nbsp; CLAP &nbsp;·&nbsp; Standalone</p>
       </div>
       <div class="screen" aria-hidden="true">
@@ -405,7 +405,7 @@ fbq('track', 'PageView');
           <h2>Updates</h2>
           <ol class="changelog">
             <li>
-              <span><span class="cl-ver">0.1.0</span><span class="cl-date">in the works</span></span>
+              <span><span class="cl-ver">0.1.0</span><span class="cl-date">21 Dec 2026</span></span>
               <span class="soft">Two bags, three eras, the LeHANDLES editor and recorder, seven per-handle effects.</span>
             </li>
           </ol>
@@ -425,7 +425,7 @@ fbq('track', 'PageView');
            below, the same way the Shizen page does it. -->
       <form class="signup" id="signup" method="post" target="_blank" rel="noopener" hidden>
         <label class="signup-label" for="signup-email">
-          Get one email when LeDELAY is out. Nothing else.
+          Get one email when LeDELAY updates. Nothing else.
         </label>
         <div class="signup-row">
           <input class="signup-input" id="signup-email" type="email" name="email"
@@ -477,6 +477,15 @@ fbq('track', 'PageView');
   form.action = ENDPOINT;
   form.hidden = false;
 })();
+</script>
+<!-- The one purchase-funnel signal this page CAN see: checkout happens on
+     Stripe's page, so Purchase is fired by /ledelay/thanks/, not here. -->
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest && e.target.closest('.buy-link');
+  if (! a || typeof window.fbq !== 'function') return;
+  window.fbq('track', 'InitiateCheckout', { content_name: 'LeDELAY', value: 9.99, currency: 'USD' });
+});
 </script>
 <!-- The Echo King is a parody mascot. No real player's name, no team names
      or logos, anywhere on this page - team colours only. -->
