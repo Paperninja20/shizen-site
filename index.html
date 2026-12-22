@@ -136,23 +136,17 @@ body {
     0 18px 60px rgba(0,0,0,0.7);
 }
 
-/* The picture itself: a grille and a vignette, in that order (the scanlines went).
+/* The picture itself: a faint blue cast and a corner vignette (the grille and scanlines went).
    Deliberately faint - the reference is a blue test card with nothing to
    read, and this has a UI under it. All of it is tunable in one place. */
 .crt {
   position: absolute; inset: 0;
   pointer-events: none;
   z-index: 50;
-  background:
-    repeating-linear-gradient(90deg,
-      rgba(255,0,0,0.035) 0px, rgba(255,0,0,0.035) 1px,
-      rgba(0,255,0,0.035) 1px, rgba(0,255,0,0.035) 2px,
-      rgba(0,80,255,0.035) 2px, rgba(0,80,255,0.035) 3px),
-    /* The phosphor cast, LAST in the stack so it sits under the grille and
-       tints what shows through rather than colouring the grille itself. A
-       flat wash rather than a blend mode: soft-light and screen both lift
-       the blacks, and the vignette below depends on those staying dark. */
-    linear-gradient(rgba(58,146,214,0.085), rgba(58,146,214,0.085));
+  /* The phosphor cast: a flat wash rather than a blend mode, since
+     soft-light and screen both lift the blacks, and the vignette below
+     depends on those staying dark. */
+  background: linear-gradient(rgba(58,146,214,0.085), rgba(58,146,214,0.085));
 }
 .crt::after {
   content: "";
