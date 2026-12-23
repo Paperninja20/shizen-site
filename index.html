@@ -1050,12 +1050,16 @@ fbq('track', 'PageView');
     v.addEventListener('playing', function () { v.classList.remove('is-blocked'); });
     attempt(v);
   });
-  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) {
+  // The events that COUNT as a gesture to the autoplay policy: a tap is
+  // only credited at touchend/click, not at touchstart, so a scroll does
+  // not unlock playback but the lightest tap anywhere does.
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
     window.addEventListener(t, retry, { passive: true });
   });
   document.addEventListener('visibilitychange', function () {
     if (! document.hidden) retry();
   });
+  window.addEventListener('pageshow', retry);
 })();
 
 [].forEach.call(document.querySelectorAll('.channel.is-live'), function (ch) {
