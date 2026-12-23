@@ -521,6 +521,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ch-clip { animation: none; opacity: 0; }
 }
+/* A clip the browser refused to start (Safari in Low Power Mode, or a site
+   set to never auto-play) stays out of the crossfade: fading a frozen poster
+   in and out reads as a broken image. The script lifts the class once play()
+   goes through, and WebKit's own start-playback glyph is hidden so the
+   poster is never stamped with a play button in the meantime. */
+.ch-clip.is-blocked { animation: none; opacity: 0; }
+.ch-clip::-webkit-media-controls,
+.ch-clip::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
 
 /* An empty slot says so ONCE, on the first of them. A grid of eleven
    identical "coming soon" labels reads as eleven failures. */
@@ -982,6 +993,48 @@ fbq('track', 'PageView');
 // Removing it lets the element's own opacity:0 apply, and the transition
 // carries it to 1; leaving reverses that and only re-arms the loop once the
 // fade has finished, so the card does not snap back.
+//
+// The clips are STARTED here too, not left to the autoplay attribute. Safari
+// refuses autoplay in Low Power Mode and wherever the site is set to never
+// auto-play, and when it does it paints a play glyph over the poster. A
+// clip that fails to start is marked is-blocked, which keeps it out of the
+// crossfade, and the first tap, click, key or scroll on the page - the
+// gestures that unlock playback - tries every blocked clip again.
+(function startClips() {
+  var clips = [].slice.call(document.querySelectorAll('.ch-clip'));
+  if (! clips.length) return;
+
+  function attempt(v) {
+    // Set as properties as well as attributes: the muted ATTRIBUTE only
+    // seeds the property on creation, and a muted property is what the
+    // autoplay policy actually tests.
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+    var p = v.play();
+    if (! p || ! p.then) return;
+    p.then(function () { v.classList.remove('is-blocked'); },
+           function () { v.classList.add('is-blocked'); });
+  }
+
+  function retry() {
+    clips.forEach(function (v) {
+      if (v.paused || v.classList.contains('is-blocked')) attempt(v);
+    });
+  }
+
+  clips.forEach(function (v) {
+    // The class follows what the element is actually doing, not only what
+    // the promise said: a clip that starts by any route is unblocked.
+    v.addEventListener('playing', function () { v.classList.remove('is-blocked'); });
+    attempt(v);
+  });
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) {
+    window.addEventListener(t, retry, { passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (! document.hidden) retry();
+  });
+})();
+
 [].forEach.call(document.querySelectorAll('.channel.is-live'), function (ch) {
   var clip = ch.querySelector('.ch-clip');
   if (! clip) return;             // a still tile: nothing to hold
@@ -990,6 +1043,8 @@ fbq('track', 'PageView');
 
   function hold() {
     if (timer) { clearTimeout(timer); timer = null; }
+    if (clip.paused) clip.play().catch(function () {});
+    if (clip.classList.contains('is-blocked')) return;  // nothing to show yet
     clip.style.animation = 'none';
     // Read back before setting, or the browser folds removing the animation
     // and setting opacity into one style pass and there is nothing to
