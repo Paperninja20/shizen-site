@@ -32,7 +32,9 @@ body {
 h1 {
   font-family: var(--display); font-weight: 400; letter-spacing: 0.02em; line-height: 1.05;
   font-size: clamp(38px, 8vw, 54px); margin: 0 0 0.4em;
-  color: var(--orange); -webkit-text-stroke: 0.045em var(--ink); paint-order: stroke fill; text-shadow: 0.06em 0.06em 0 var(--ink);
+  color: var(--orange); -webkit-text-stroke: 0.045em var(--ink); paint-order: stroke fill;
+  /* the solid ink block behind the letters; a text-shadow would be hollow in Safari (it shadows only the stroke) */
+  filter: drop-shadow(0.015em 0.015em 0 var(--ink)) drop-shadow(0.015em 0.015em 0 var(--ink)) drop-shadow(0.015em 0.015em 0 var(--ink)) drop-shadow(0.015em 0.015em 0 var(--ink));
 }
 p { margin: 0 0 1em; }
 .soft { color: var(--text-soft); font-size: 0.95rem; }
