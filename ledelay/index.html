@@ -101,7 +101,12 @@ h1, h2 {
   color: var(--orange);
   -webkit-text-stroke: 0.045em var(--ink);
   paint-order: stroke fill;
-  text-shadow: 0.06em 0.06em 0 var(--ink);
+  /* The solid ink block behind the letters, as on the plugin's court title.
+     A text-shadow is not it: Safari shadows only the stroke of outlined
+     text, which leaves the block hollow. drop-shadow copies the painted
+     glyph, and four chained ones stack into one solid slab. */
+  filter: drop-shadow(0.015em 0.015em 0 var(--ink)) drop-shadow(0.015em 0.015em 0 var(--ink))
+          drop-shadow(0.015em 0.015em 0 var(--ink)) drop-shadow(0.015em 0.015em 0 var(--ink));
   line-height: 1.05;
   margin: 0 0 0.35em;
 }
@@ -125,9 +130,10 @@ p { margin: 0 0 1em; max-width: var(--measure); }
   padding-block: 22px 10px;
 }
 .wordmark { display: inline-flex; align-items: baseline; gap: 12px; text-decoration: none; color: var(--orange);
-            font-size: 30px; -webkit-text-stroke: 0.04em var(--ink); paint-order: stroke fill; text-shadow: 0.05em 0.05em 0 var(--ink); }
+            font-size: 30px; -webkit-text-stroke: 0.04em var(--ink); paint-order: stroke fill;
+            filter: drop-shadow(0.0125em 0.0125em 0 var(--ink)) drop-shadow(0.0125em 0.0125em 0 var(--ink)) drop-shadow(0.0125em 0.0125em 0 var(--ink)) drop-shadow(0.0125em 0.0125em 0 var(--ink)); }
 .wordmark small { font-family: var(--body); font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
-                  color: var(--text-soft); -webkit-text-stroke: 0; text-shadow: none; }
+                  color: var(--text-soft); -webkit-text-stroke: 0; filter: none; }
 .wordmark:hover small { color: var(--amber); }
 .nav { display: flex; gap: clamp(12px, 2.4vw, 26px); align-items: center; }
 .nav a { color: var(--cream); text-decoration: none; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
