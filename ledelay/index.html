@@ -172,8 +172,6 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .band-head { margin-bottom: clamp(20px, 3vw, 36px); }
 .cards { display: grid; gap: 18px; }
 @media (min-width: 700px) { .cards.two { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 700px) { .cards.four { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .cards.four { grid-template-columns: repeat(4, 1fr); } }
 .card .count { color: var(--text-soft); font-size: 0.9rem; margin: -6px 0 14px; }
 .card .btn-buy { font-size: 0.95rem; padding: 10px 18px; margin-top: 4px; }
 .card {
@@ -299,7 +297,7 @@ fbq('track', 'PageView');
     <a class="wordmark" href="/"><span>LeDELAY</span> <small>Jayu Sounds</small></a>
     <nav class="nav">
       <a href="#how" class="hide-sm">The editor</a>
-      <a href="#packs" class="hide-sm">Packs</a>
+      <a href="#packs" class="hide-sm">Pack</a>
       <a href="#specs" class="hide-sm">Requirements</a>
       <a href="#buy">Get it</a>
     </nav>
@@ -395,39 +393,22 @@ fbq('track', 'PageView');
 
   <div class="wrap">
     <section class="band" id="packs">
-      <div class="band-head">
-        <h2>Preset packs</h2>
-        <p class="soft">
-          Four more folders of signature handles, each move turned into a dribble pattern.
-          Add them at checkout when you buy LeDELAY, or pick them up on their own; a pack
-          is a folder you drop into your presets.
-        </p>
-      </div>
-      <div class="cards four">
-          <div class="card">
-            <h3>CURRY</h3>
-            <p class="count">24 presets</p>
-            <p>Stepbacks, half spins and the long-range pull-up.</p>
-            <a class="btn btn-buy buy-link" data-name="CURRY preset pack" data-value="0.99" href="https://buy.stripe.com/00wdR8drdgB1cBm6PifrW02">Buy $0.99</a>
-          </div>
-          <div class="card">
-            <h3>DROSE</h3>
-            <p class="count">27 presets</p>
-            <p>Hesitations, in-and-outs and the nasty cross.</p>
-            <a class="btn btn-buy buy-link" data-name="DROSE preset pack" data-value="0.99" href="https://buy.stripe.com/bJe4gy1Iv0C36cYa1ufrW03">Buy $0.99</a>
-          </div>
-          <div class="card">
-            <h3>KYRIE</h3>
-            <p class="count">28 presets</p>
-            <p>Spins, euros and the combos that end a defender's night.</p>
-            <a class="btn btn-buy buy-link" data-name="KYRIE preset pack" data-value="0.99" href="https://buy.stripe.com/28E5kC9aXckLcBm7TmfrW04">Buy $0.99</a>
-          </div>
-          <div class="card">
-            <h3>NBA HIGHLIGHT REEL</h3>
-            <p class="count">17 presets</p>
-            <p>Snatchbacks, tweens and drops from around the league.</p>
-            <a class="btn btn-buy buy-link" data-name="NBA HIGHLIGHT REEL preset pack" data-value="0.99" href="https://buy.stripe.com/28E6oG9aX3Of0SEa1ufrW05">Buy $0.99</a>
-          </div>
+      <div class="cols">
+        <div>
+          <h2>Signature Handles pack</h2>
+          <p class="soft">
+            96 more presets in four folders, each move turned into a dribble pattern:
+            stepbacks and half spins, hesitations and the nasty cross, spins and euros,
+            and snatchbacks and tweens from around the league. A folder you drop into
+            your presets, and it shows up in the menu.
+          </p>
+        </div>
+        <div class="card">
+          <h3>96 presets</h3>
+          <p class="count">Four folders: CURRY, DROSE, KYRIE, NBA HIGHLIGHT REEL</p>
+          <p>Works with LeDELAY 0.2.1 and later, Mac and Windows.</p>
+          <a class="btn btn-buy buy-link" data-name="Signature Handles pack" data-value="4.99" href="https://buy.stripe.com/3cIeVcgDpgB1gRCc9CfrW06">Buy $4.99</a>
+        </div>
       </div>
     </section>
   </div>
