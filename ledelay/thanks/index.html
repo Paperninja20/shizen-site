@@ -79,10 +79,9 @@ fbq('track', 'PageView');
   <div id="loading"><p>Fetching your download…</p></div>
 
   <div id="ready" hidden>
-    <p>LeDELAY is yours. Download it here:</p>
-    <div class="downloads" id="downloads"></div>
+    <div id="products"></div>
     <p class="soft" id="emailed"></p>
-    <p class="soft">The installer adds the VST3, the CLAP and the standalone app, and on a Mac the Audio Unit too.</p>
+    <p class="soft" id="note"></p>
   </div>
 
   <div id="fallback" hidden>
@@ -110,21 +109,35 @@ fbq('track', 'PageView');
   fetch(DELIVERY + '/order?session_id=' + encodeURIComponent(session))
     .then(function (r) { if (! r.ok) throw new Error(r.status); return r.json(); })
     .then(function (order) {
-      var product = (order.products || []).filter(function (p) { return p.key === 'ledelay'; })[0];
-      if (! product) throw new Error('no product');
+      var products = order.products || [];
+      if (! products.length) throw new Error('no product');
 
       var windows = /Win/i.test(navigator.userAgent);
       var mine = windows ? 'win' : 'mac';
-      var box = document.getElementById('downloads');
-      product.downloads
-        .slice().sort(function (a, b) { return (b.platform === mine) - (a.platform === mine); })
-        .forEach(function (d) {
-          var a = document.createElement('a');
-          a.className = 'btn' + (d.platform === mine ? ' main' : '');
-          a.href = d.url;
-          a.textContent = 'Download for ' + d.label;
-          box.appendChild(a);
-        });
+      var box = document.getElementById('products');
+      var hasPlugin = false, hasPack = false;
+      products.forEach(function (product) {
+        if (product.key === 'ledelay') hasPlugin = true; else hasPack = true;
+        var p = document.createElement('p');
+        p.textContent = (product.key === 'ledelay' ? 'LeDELAY is yours. Download it here:' : product.name + ' is yours:');
+        box.appendChild(p);
+        var row = document.createElement('div');
+        row.className = 'downloads';
+        product.downloads
+          .slice().sort(function (a, b) { return (b.platform === mine) - (a.platform === mine); })
+          .forEach(function (d) {
+            var a = document.createElement('a');
+            a.className = 'btn' + (d.platform === mine || d.platform === 'zip' ? ' main' : '');
+            a.href = d.url;
+            a.textContent = d.button || ('Download for ' + d.label);
+            row.appendChild(a);
+          });
+        box.appendChild(row);
+      });
+      var note = [];
+      if (hasPlugin) note.push('The installer adds the VST3, the CLAP and the standalone app, and on a Mac the Audio Unit too.');
+      if (hasPack) note.push('A pack is a folder of presets: drop it into your LeDELAY presets folder (the zip has a note with the path) and it shows up under YOUR PRESETS.');
+      document.getElementById('note').textContent = note.join(' ');
       if (order.email)
         document.getElementById('emailed').textContent =
           'The same links are in an email to ' + order.email + '. Keep it: they do not expire, and they are how you get updates.';
@@ -136,7 +149,7 @@ fbq('track', 'PageView');
       var seen = false;
       try { seen = !! localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (e) {}
       if (! seen && ! order.test && typeof window.fbq === 'function')
-        window.fbq('track', 'Purchase', { content_name: 'LeDELAY', value: order.amount, currency: order.currency });
+        window.fbq('track', 'Purchase', { content_name: products.map(function (p) { return p.name; }).join(' + '), value: order.amount, currency: order.currency });
     })
     .catch(function () { show('fallback'); });
 })();
